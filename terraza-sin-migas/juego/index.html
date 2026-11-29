@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d5a42">
+<title>¿Llegas antes que la paloma?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE juego de feria, directo y rápido
+   IDEA la terraza de Convento 2 vista desde arriba, en la palma de la mano
+   PICTURE el tablero ocupa la pantalla del móvil; el posavasos verde/rojo es el mando
+   COLOUR verde botella del toldo, rojo semáforo, baldosa arena; TYPE Archivo 900 + Source Sans 3
+   LAYOUT móvil: título corto, tablero vertical 2×3, marcador debajo; escritorio: tablero 3×2 y marcador al lado */
+:root{color-scheme:light;--g:#0d5a42;--gd:#0a4433;--r:#d93427;--ink:#14201b;--mut:#56625c;--pan:#f1f5f3;--ln:#d6dfda;--s:#6c7192;--tile:#cfc4b4}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--pan);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+body{padding:calc(14px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.awning{position:fixed;top:0;left:0;right:0;height:calc(10px + env(safe-area-inset-top));background:repeating-linear-gradient(90deg,#0d5a42 0 36px,#fff 36px 72px);z-index:9}
+main{max-width:1100px;margin:0 auto;padding-top:10px}
+h1{font:900 clamp(28px,7vw,48px)/1.02 Archivo,system-ui,sans-serif;letter-spacing:-.02em;margin:6px 0 6px;text-wrap:balance}
+.kick{font:800 14px Archivo,system-ui,sans-serif;color:var(--r)}
+.lead{margin:0 0 14px;color:var(--mut);max-width:60ch}
+.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:820px){.layout{grid-template-columns:minmax(0,1fr);gap:16px}}
+.btn{font:800 18px Archivo,system-ui,sans-serif;border:0;border-radius:999px;padding:15px 26px;min-height:52px;cursor:pointer;background:var(--r);color:#fff;box-shadow:0 5px 0 #8f1f16}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #8f1f16}
+.btn:focus-visible,.tb:focus-visible{outline:3px solid #f2b705;outline-offset:3px}
+.arena{position:relative;aspect-ratio:4/3;border-radius:18px;overflow:hidden;background:repeating-linear-gradient(0deg,var(--tile) 0 58px,#bcae9b 58px 60px),var(--tile);box-shadow:inset 0 0 0 3px var(--g);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.aw{position:absolute;left:0;right:0;top:0;height:12%;background:repeating-linear-gradient(90deg,#0d5a42 0 8%,#fff 8% 16%);box-shadow:0 6px 0 #0003;z-index:2}
+.barra{position:absolute;right:3%;bottom:3%;width:24%;height:9%;background:#6e4a2f;border-radius:8px;color:#f6e7c9;font:800 12px Archivo,sans-serif;display:grid;place-items:center;z-index:1}
+.tables{position:absolute;inset:21% 4% 15% 4%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:5%;z-index:1}
+@media(max-width:600px){.arena{aspect-ratio:3/4}.aw{height:9%}.tables{inset:17% 6% 13% 6%;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr);gap:4% 10%}.bird{width:17%!important}}
+.tb{position:relative;border:0;padding:0;background:none;cursor:pointer;display:grid;place-items:center}
+.top{height:min(100%,130px);width:auto;max-width:100%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#c7d0d4);box-shadow:0 6px 0 #0002;position:relative;transition:transform .12s}
+.tb:active .top{transform:scale(.95)}
+.who{position:absolute;width:38%;aspect-ratio:1;border-radius:50%;background:#1f6f8b;top:-18%;left:31%;transition:opacity .4s}
+.who::after{content:"";position:absolute;inset:22% 22% auto;height:40%;border-radius:50%;background:#f3c9a3}
+.coaster{position:absolute;width:30%;aspect-ratio:1;border-radius:50%;right:12%;bottom:16%;background:#138a5e;box-shadow:inset 0 0 0 3px #fff6;transition:background .2s,transform .3s}
+.coaster.red{background:#d93427;transform:scale(1.3);animation:pulse .6s ease-in-out infinite alternate}
+@keyframes pulse{to{box-shadow:inset 0 0 0 3px #fff6,0 0 0 7px #d9342766}}
+.crumbs{position:absolute;inset:0;border-radius:50%;opacity:0;transition:opacity .2s;background:radial-gradient(circle at 40% 45%,#c88f4a 4%,transparent 5%),radial-gradient(circle at 58% 55%,#c88f4a 3%,transparent 4%),radial-gradient(circle at 48% 64%,#c88f4a 3.5%,transparent 4.5%),radial-gradient(circle at 36% 60%,#fff 14%,transparent 15%)}
+.tb.dirty .crumbs{opacity:1}
+.tb.nocoaster .coaster{display:none}
+.tag{position:absolute;bottom:-2px;font:800 12px Archivo,sans-serif;padding:2px 8px;border-radius:99px;background:var(--ink);color:#fff;opacity:0;transition:opacity .2s;white-space:nowrap;z-index:2}
+.tb.saved .tag,.tb.lost .tag{opacity:1}.tb.saved .tag{background:var(--g)}.tb.lost .tag{background:var(--r)}
+.bird{position:absolute;width:11%;z-index:3;pointer-events:none;left:0;top:0}
+.bird svg{width:100%;display:block}
+.hudg{position:absolute;left:3%;top:calc(12% + 8px);z-index:4;display:flex;gap:6px;flex-wrap:wrap}
+@media(max-width:600px){.hudg{top:calc(9% + 8px)}}
+.pill{font:800 13px Archivo,sans-serif;background:#14201bdd;color:#fff;border-radius:99px;padding:5px 11px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.overlay{position:absolute;inset:0;z-index:5;background:#0a4433eb;color:#fff;display:grid;place-items:center;text-align:center;padding:22px}
+.overlay[hidden]{display:none}
+.overlay h2{font:900 clamp(24px,5vw,34px)/1.08 Archivo,sans-serif;margin:0 0 10px;text-wrap:balance}
+.overlay p{margin:0 auto 18px;max-width:34ch;font-size:16.5px}
+.overlay .legend{display:flex;gap:16px;justify-content:center;margin:0 0 18px;font-size:14px;flex-wrap:wrap}
+.overlay .legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:16px;height:16px;border-radius:50%;display:inline-block}
+.score{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:4px 0 12px}
+.sc{border-top:5px solid var(--ln);padding:8px 2px}
+.sc b{display:block;font:900 clamp(30px,8vw,44px)/1 Archivo,sans-serif;font-variant-numeric:tabular-nums;margin:2px 0}
+.sc.a{border-color:var(--s)}.sc.b{border-color:var(--r)}
+.small{font-size:14.5px;color:var(--mut)}
+.reveal{background:#fff3c4;border-radius:14px;padding:14px 16px;margin-top:4px}
+.verdict{background:var(--g);color:#fff;border-radius:14px;padding:16px;margin-top:12px;font:800 19px/1.25 Archivo,sans-serif}
+.verdict[hidden],.reveal[hidden]{display:none}
+.how{margin:0;padding-left:1.2em}.how li{margin-bottom:6px}
+@media(prefers-reduced-motion:reduce){.coaster.red{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="pg" viewBox="0 0 120 90"><path d="M18 52 L0 44 L4 58 Z" fill="#5b5f7c"/><ellipse cx="52" cy="54" rx="40" ry="24" fill="#8a8fae"/><path d="M22 50 Q50 34 80 46 Q60 62 22 50Z" fill="#a4a8c4"/><path d="M30 56 Q52 46 76 52" stroke="#5b5f7c" stroke-width="3" fill="none"/><path d="M74 40 Q86 30 90 44 Q88 58 74 58Z" fill="#3f8f7a"/><path d="M78 46 Q86 44 88 52 Q84 58 76 56Z" fill="#8b5aa6" opacity=".8"/><circle cx="92" cy="30" r="13" fill="#7a7f9e"/><circle cx="96" cy="27" r="2.6" fill="#f08a24"/><circle cx="96.6" cy="27" r="1.2" fill="#111"/><path d="M104 30 L114 33 L104 35Z" fill="#3b3b3b"/><path d="M48 76 v12 M60 76 v12" stroke="#d0707a" stroke-width="3.5" stroke-linecap="round"/></symbol></defs></svg>
+<div class="awning" aria-hidden="true"></div>
+<main>
+<span class="kick">Terraza Sin Migas · Convento 2</span>
+<h1>¿Llegas antes que la paloma?</h1>
+<p class="lead">Eres Yuyu, la camarera. Una paloma tarda 3–4 segundos en bajar del toldo a una mesa recién libre. Recoge las mesas con restos antes de que llegue.</p>
+<div class="layout">
+<div class="arena" id="arena">
+<div class="aw"></div><div class="barra">BARRA</div>
+<div class="hudg"><span class="pill" id="gRound">Ronda A</span><span class="pill" id="gTime">0:25</span></div>
+<div class="tables" id="tables"></div>
+<div class="overlay" id="ov"><div>
+<h2 id="ovT">Ronda A · sin posavasos</h2>
+<p id="ovP">Los clientes se levantan sin avisar y dejan migas. Toca una mesa con restos para recogerla. Solo puedes recoger una mesa a la vez.</p>
+<div class="legend" id="legend"><span><i class="dot" style="background:#1f6f8b"></i>Cliente</span><span><i class="dot" style="background:#c88f4a"></i>Migas: ¡toca!</span></div>
+<button class="btn" id="ovBtn" type="button">Empezar ronda A</button>
+</div></div>
+</div>
+<div>
+<div class="score"><div class="sc a"><span class="small">Ronda A · sin posavasos</span><b id="sA">—</b><span class="small" id="sA2">mesas salvadas</span></div><div class="sc b"><span class="small">Ronda B · con posavasos</span><b id="sB">—</b><span class="small" id="sB2">mesas salvadas</span></div></div>
+<div class="verdict" id="verdict" hidden></div>
+<div class="reveal" id="reveal" hidden><b>En la terraza real pasó lo mismo.</b> El 23 de noviembre medimos la recogida media en Convento 2: <b>91,7 s sin posavasos y 64,5 s con él</b>.</div>
+<ol class="how small" id="how"><li>Ronda A: el cliente se va sin avisar. Mira bien las mesas.</li><li>Ronda B: al pagar, el cliente gira el posavasos a rojo. Tócalo en cuanto lo veas y Yuyu llegará a tiempo, aunque esté recogiendo otra mesa.</li><li>Cada ronda dura 25 segundos.</li></ol>
+<p class="small" style="margin-top:10px">Juego de demostración del proyecto BarrioLAB (Grado en Marketing, Universidad Europea). El tiempo de vuelo de la paloma es real; el ritmo de clientes está acelerado.</p>
+</div>
+</div>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const arena=$('#arena'),tablesEl=$('#tables');
+const FLY=3500,ROUND=25000,CLEAN=1500,WARN=2600;
+tablesEl.innerHTML=Array.from({length:6},(_,i)=>`<button class="tb nocoaster" type="button" data-i="${i}" aria-label="Mesa ${i+1}"><div class="top"><div class="crumbs"></div><div class="who"></div><div class="coaster"></div></div><span class="tag"></span></button>`).join('');
+const T=$$('.tb').map(el=>({el,state:'occ',bird:null,queued:false,since:0,landT:0}));
+let round='A',running=false,busy=false,endAt=0,timers=[],res={A:null,B:null},stats;
+const later=(f,ms)=>{const id=setTimeout(f,ms);timers.push(id);return id};
+const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+function birdEl(){const b=document.createElement('div');b.className='bird';b.innerHTML='<svg viewBox="0 0 120 90"><use href="#pg"/></svg>';arena.appendChild(b);return b}
+function center(el){const a=arena.getBoundingClientRect(),r=el.querySelector('.top').getBoundingClientRect();return[r.left-a.left+r.width/2,r.top-a.top+r.height/2]}
+function setState(t,s){t.state=s;t.el.classList.toggle('dirty',s==='dirty'||s==='lost');t.el.querySelector('.who').style.opacity=(s==='occ'||s==='leaving')?1:0;t.el.querySelector('.coaster').classList.toggle('red',s==='leaving')}
+function flash(t,cls,txt){t.el.classList.remove('saved','lost');t.el.classList.add(cls);t.el.querySelector('.tag').textContent=txt;later(()=>t.el.classList.remove(cls),1100)}
+function leave(t){if(!running||t.state!=='occ')return;if(round==='B'){setState(t,'leaving');later(()=>empty(t),WARN)}else empty(t)}
+function empty(t){
+  if(!running)return;t.since=performance.now();
+  if(t.queued){t.queued=false;cleanNow(t,true);return}
+  setState(t,'dirty');
+  const b=birdEl(),aw=arena.getBoundingClientRect(),[x,y]=center(t.el),bw=b.offsetWidth;
+  b.style.transition='none';b.style.transform=`translate(${Math.random()*(aw.width-bw)}px,${aw.height*.01}px)`;b.offsetWidth;
+  b.style.transition=`transform ${FLY}ms cubic-bezier(.5,0,.6,1)`;b.style.transform=`translate(${x-bw/2}px,${y-bw*.75}px)`;
+  t.bird=b;
+  t.landT=later(()=>{if(t.state==='dirty'){setState(t,'lost');stats.lost++;flash(t,'lost','¡Paloma!');buzz(120);later(()=>{shoo(t);reset(t)},1600)}},FLY);
+}
+function shoo(t){const b=t.bird;if(!b)return;t.bird=null;b.style.transition='transform .7s ease-in,opacity .7s';b.style.transform+=` translate(${Math.random()>.5?160:-160}px,-260px)`;b.style.opacity=0;setTimeout(()=>b.remove(),800)}
+function reset(t){setState(t,'empty');later(()=>{if(running){setState(t,'occ');schedule(t)}},1200+Math.random()*1200)}
+function cleanNow(t,pre){
+  busy=true;arena.style.cursor='wait';clearTimeout(t.landT);
+  const rt=pre?0.4:(performance.now()-t.since)/1000;stats.times.push(rt);
+  setState(t,'cleaning');shoo(t);
+  later(()=>{busy=false;arena.style.cursor='';stats.saved++;flash(t,'saved',pre?'¡A tiempo!':`${rt.toFixed(1).replace('.',',')} s`);reset(t)},pre?300:CLEAN);
+}
+function schedule(t){later(()=>leave(t),800+Math.random()*5200)}
+tablesEl.addEventListener('click',e=>{
+  const el=e.target.closest('.tb');if(!el||!running)return;const t=T[+el.dataset.i];
+  if(t.state==='leaving'&&!t.queued){t.queued=true;t.el.querySelector('.tag').textContent='Voy';t.el.classList.add('saved');buzz(20);return}
+  if(busy)return;
+  if(t.state==='dirty'){buzz(20);cleanNow(t,false)}
+});
+function start(){
+  timers.forEach(clearTimeout);timers=[];$$('.bird').forEach(b=>b.remove());
+  stats={saved:0,lost:0,times:[]};busy=false;running=true;$('#ov').hidden=true;
+  $('#gRound').textContent=round==='A'?'Ronda A · sin posavasos':'Ronda B · con posavasos';
+  T.forEach(t=>{t.queued=false;t.el.classList.toggle('nocoaster',round==='A');t.el.classList.remove('saved','lost');setState(t,'occ');schedule(t)});
+  endAt=performance.now()+ROUND;tick();
+  if(innerWidth<820)arena.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function tick(){if(!running)return;const left=Math.max(0,endAt-performance.now());$('#gTime').textContent='0:'+String(Math.ceil(left/1000)).padStart(2,'0');if(left<=0)return finish();requestAnimationFrame(tick)}
+function finish(){
+  running=false;timers.forEach(clearTimeout);timers=[];busy=false;arena.style.cursor='';
+  T.forEach(t=>{shoo(t);t.el.classList.remove('saved','lost')});
+  const tot=stats.saved+stats.lost;res[round]={...stats};
+  const avg=stats.times.length?(stats.times.reduce((a,b)=>a+b,0)/stats.times.length).toFixed(1).replace('.',','):'—';
+  $('#s'+round).textContent=`${stats.saved} de ${tot}`;$('#s'+round+'2').textContent=`mesas salvadas · reacción ${avg} s`;
+  if(round==='A'){
+    round='B';$('#ovT').textContent=stats.lost?`${stats.lost} ${stats.lost===1?'paloma ha comido':'palomas han comido'}`:'¡Ninguna paloma! Ahora, con ayuda';
+    $('#ovP').innerHTML='Ronda B: al pagar, el cliente gira el posavasos a <b style="color:#ff8b80">rojo</b>. Toca la mesa en cuanto lo veas: Yuyu la apunta aunque esté ocupada.';
+    $('#legend').innerHTML='<span><i class="dot" style="background:#138a5e"></i>Comiendo</span><span><i class="dot" style="background:#d93427"></i>Se va: ¡toca!</span>';
+    $('#ovBtn').textContent='Empezar ronda B';
+  }else{
+    const a=res.A,better=a&&stats.lost<a.lost,tie=a&&stats.lost===a.lost;
+    $('#ovT').textContent=better?'¡El posavasos te ha ganado tiempo!':tie?'Empate con la paloma':'Hoy ha ganado la paloma';
+    $('#ovP').textContent=`Palomas que comieron: ${a?a.lost:'—'} sin posavasos y ${stats.lost} con él.`;
+    $('#legend').innerHTML='';$('#ovBtn').textContent='Volver a jugar';round='A';
+    const v=$('#verdict');v.hidden=false;
+    v.textContent=better?`Con el posavasos dejaste comer a ${a.lost-stats.lost} ${a.lost-stats.lost===1?'paloma':'palomas'} menos. Enséñale tu pantalla a quien tengas al lado.`:'Prueba otra vez y toca la mesa en cuanto el posavasos se ponga rojo.';
+    $('#reveal').hidden=false;
+  }
+  $('#ov').hidden=false;
+}
+$('#ovBtn').addEventListener('click',start);
+}
+</script>
+</body>
+</html>
