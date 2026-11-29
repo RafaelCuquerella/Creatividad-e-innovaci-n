@@ -8,7 +8,6 @@ Presentación interactiva del proyecto BarrioLAB sobre Convento 2 Bar & Restaura
 
 - Flechas ↑ ↓: cambiar de escena
 - F: pantalla completa
-- P: modo pitch con cuenta atrás de 5:00
 - Q: QR del juego a pantalla completa
 
 **Solo el juego, para el móvil del público:** https://rafaelcuquerella.github.io/Creatividad-e-innovaci-n/terraza-sin-migas/juego/

@@ -191,10 +191,9 @@ summary{font:800 17px Archivo,sans-serif;cursor:pointer;min-height:32px}
 </defs></svg>
 
 <div class="awning" aria-hidden="true"></div>
-<div class="hud"><button id="pitchBtn" type="button">▶ Modo pitch 5:00</button><button id="fsBtn" type="button">Pantalla completa</button></div>
+<div class="hud"><button id="fsBtn" type="button">Pantalla completa</button></div>
 <div class="qrfull" id="qrFull" hidden role="dialog" aria-label="Código QR del juego"><div><img src="img/qr-juego.svg" alt="Código QR para jugar desde el móvil"><b>Escanea y juega: ¿llegas antes que la paloma?</b></div></div>
 <nav class="dots" id="dots" aria-label="Escenas"></nav>
-<div class="pitch" id="pitch" role="status"><div class="prog" id="pprog"></div><span class="t" id="ptime">5:00</span><span class="blk" id="pblk"></span><button id="pStop" type="button">Parar</button></div>
 
 <!-- 1 PORTADA -->
 <section class="scene hero" id="inicio" data-name="Inicio"><div class="wrap">
@@ -409,28 +408,10 @@ addEventListener('keydown',e=>{
   if(['ArrowDown','PageDown'].includes(e.key)||(e.key===' '&&!e.target.closest('button'))){e.preventDefault();go(cur+1)}
   else if(['ArrowUp','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
   else if(e.key==='f'||e.key==='F'){fs()}
-  else if(e.key==='p'||e.key==='P'){togglePitch()}
 });
 // fullscreen
 function fs(){try{if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else document.exitFullscreen().catch(()=>{})}catch(e){}}
 $('#fsBtn').addEventListener('click',fs);
-
-// pitch mode
-const blocks=[[0,30,'Gancho','El juego: ¿llegas antes que la paloma?','juego'],[30,75,'Empatizar','La familia, sus citas y el journey','empatizar'],[75,105,'Reto','El «¿Cómo podríamos…?»','reto'],[105,150,'Idear','SCAMPER, relaciones forzadas y la matriz','idear'],[150,210,'Prototipo','Posavasos, cartel, ficha y kit','solucion'],[210,255,'Testeo','91,7 → 64,5 s; 4 de 5 entienden el cartel','testear'],[255,300,'Impacto','ODS 11, 12 y 17 y cierre con el posavasos','impacto']];
-let pT=null,pStart=0,lastBlk=-1;
-function togglePitch(){pT?stopPitch():startPitch()}
-function startPitch(){pStart=performance.now();lastBlk=-1;$('#pitch').classList.add('on');document.body.classList.add('pitching');$('#pitchBtn').textContent='■ Pitch en marcha';pT=setInterval(tickPitch,250);tickPitch()}
-function stopPitch(){clearInterval(pT);pT=null;$('#pitch').classList.remove('on');document.body.classList.remove('pitching');$('#pitchBtn').textContent='▶ Modo pitch 5:00'}
-function tickPitch(){
-  const t=(performance.now()-pStart)/1000, left=Math.max(0,300-t);
-  $('#ptime').textContent=`${Math.floor(left/60)}:${String(Math.floor(left%60)).padStart(2,'0')}`;
-  $('#pprog').style.width=Math.min(100,t/3)+'%';
-  const bi=blocks.findIndex(b=>t>=b[0]&&t<b[1]);
-  if(bi<0){$('#pblk').innerHTML='Tiempo<small>Cierre: «Una vuelta y la terraza deja de alimentar el problema.»</small>';if(lastBlk!==99){lastBlk=99;go(scenes.length-1)}return}
-  const b=blocks[bi];$('#pblk').innerHTML=`${b[2]} · ${Math.floor(b[0]/60)}:${String(b[0]%60).padStart(2,'0')}–${Math.floor(b[1]/60)}:${String(b[1]%60).padStart(2,'0')}<small>${b[3]}</small>`;
-  if(bi!==lastBlk){lastBlk=bi;go(scenes.findIndex(s=>s.id===b[4]))}
-}
-$('#pitchBtn').addEventListener('click',togglePitch);$('#pStop').addEventListener('click',stopPitch);
 
 // ===== GAME =====
 const arena=$('#arena'), tablesEl=$('#tables');
