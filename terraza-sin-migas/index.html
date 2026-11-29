@@ -40,7 +40,7 @@ p{margin:0 0 1em;max-width:66ch}
 .dots{position:fixed;right:max(1.4vw,8px);top:50%;transform:translateY(-50%);z-index:30;display:flex;flex-direction:column;gap:9px}
 .dots a{width:12px;height:12px;border-radius:50%;background:var(--ln);display:block;border:2px solid var(--bg)}
 .dots a.on{background:var(--r);transform:scale(1.3)}
-@media(max-width:700px){.dots{display:none}}
+@media(max-width:700px){.dots{display:none}.hud{top:auto;bottom:14px;right:14px}.hud #fsBtn{display:none}.hud button{box-shadow:0 4px 14px #0003}.pitching .hud{display:none}}
 /* pitch bar */
 .pitch{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#14201b;color:#fff;display:none;align-items:center;gap:16px;padding:10px max(4vw,14px);font:700 15px Archivo,system-ui,sans-serif}
 .pitch.on{display:flex}
@@ -323,7 +323,7 @@ summary{font:800 17px Archivo,sans-serif;cursor:pointer;min-height:32px}
 <section class="scene alt" id="testear" data-name="Test"><div class="wrap">
 <span class="kick">Fase 5 · Testear · lunes 23/11/2026, 13:25–14:10</span>
 <h2>Recogida media, sin y con prototipos</h2>
-<div class="big" id="big"><span class="from">91,7 s</span><span class="arr">→</span><span class="to" id="bigTo">91,7 s</span></div>
+<div class="big" id="big"><span class="from">91,7 s</span><span class="arr">→</span><span class="to" id="bigTo">64,5 s</span></div>
 <div class="tgrid" style="margin-top:24px">
 <div><table class="stack"><thead><tr><th>Indicador</th><th class="r">A · sin</th><th class="r">B · con</th><th>Resultado</th></tr></thead><tbody>
 <tr><td>Tiempo hasta la 1.ª paloma*</td><td class="r">33,5 s</td><td class="r">62,5 s</td><td><span class="chip ok">Sube</span></td></tr>
@@ -393,7 +393,7 @@ const scenes=$$('.scene');
 $('#dots').innerHTML=scenes.map(s=>`<a href="#${s.id}" title="${s.dataset.name}" aria-label="${s.dataset.name}"></a>`).join('');
 const dots=$$('#dots a');
 let cur=0;
-const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.45){cur=scenes.indexOf(e.target);dots.forEach((d,i)=>d.classList.toggle('on',i===cur));e.target.dispatchEvent(new Event('enter'))}})},{threshold:[.45]});
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&(e.intersectionRatio>.45||e.intersectionRect.height>innerHeight*.5)){cur=scenes.indexOf(e.target);dots.forEach((d,i)=>d.classList.toggle('on',i===cur));e.target.dispatchEvent(new Event('enter'))}})},{threshold:[0,.1,.2,.3,.45,.6]});
 scenes.forEach(s=>io.observe(s));
 const go=i=>{i=Math.max(0,Math.min(scenes.length-1,i));scenes[i].scrollIntoView({behavior:reduce?'auto':'smooth'})};
 addEventListener('keydown',e=>{
@@ -411,8 +411,8 @@ $('#fsBtn').addEventListener('click',fs);
 const blocks=[[0,30,'Gancho','El juego: ¿llegas antes que la paloma?','juego'],[30,75,'Empatizar','La familia, sus citas y el journey','empatizar'],[75,105,'Reto','El «¿Cómo podríamos…?»','reto'],[105,150,'Idear','SCAMPER, relaciones forzadas y la matriz','idear'],[150,210,'Prototipo','Posavasos, cartel, ficha y kit','solucion'],[210,255,'Testeo','91,7 → 64,5 s; 4 de 5 entienden el cartel','testear'],[255,300,'Impacto','ODS 11, 12 y 17 y cierre con el posavasos','impacto']];
 let pT=null,pStart=0,lastBlk=-1;
 function togglePitch(){pT?stopPitch():startPitch()}
-function startPitch(){pStart=performance.now();lastBlk=-1;$('#pitch').classList.add('on');$('#pitchBtn').textContent='■ Pitch en marcha';pT=setInterval(tickPitch,250);tickPitch()}
-function stopPitch(){clearInterval(pT);pT=null;$('#pitch').classList.remove('on');$('#pitchBtn').textContent='▶ Modo pitch 5:00'}
+function startPitch(){pStart=performance.now();lastBlk=-1;$('#pitch').classList.add('on');document.body.classList.add('pitching');$('#pitchBtn').textContent='■ Pitch en marcha';pT=setInterval(tickPitch,250);tickPitch()}
+function stopPitch(){clearInterval(pT);pT=null;$('#pitch').classList.remove('on');document.body.classList.remove('pitching');$('#pitchBtn').textContent='▶ Modo pitch 5:00'}
 function tickPitch(){
   const t=(performance.now()-pStart)/1000, left=Math.max(0,300-t);
   $('#ptime').textContent=`${Math.floor(left/60)}:${String(Math.floor(left%60)).padStart(2,'0')}`;
