@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terraza Sin Migas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE pitch de feria: cercano, con juego y con datos de campo reales
+   IDEA la terraza de Convento 2 como tablero de juego; el posavasos verde/rojo es el mando
+   PICTURE el público juega a ser Yuyu contra la paloma; luego la historia escena a escena
+   COLOUR verde botella del toldo domina, rojo semáforo para lo importante, gris paloma de apoyo
+   TYPE Archivo 800-900 titulares + Source Sans 3; LAYOUT escenas de pantalla completa con snap */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1513);--ink:light-dark(#14201b,#e8eeeb);--mut:light-dark(#56625c,#a3afa9);--g:light-dark(#0d5a42,#41a983);--gd:#0a4433;--r:light-dark(#d93427,#ff6b5d);--s:light-dark(#6c7192,#a4a8c7);--pan:light-dark(#f1f5f3,#15201c);--ln:light-dark(#d6dfda,#28352f);--y:light-dark(#fff3c4,#3a3315);--sand:#e8c99a;--tile:#cfc4b4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-snap-type:y proximity;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.05;letter-spacing:-.02em;margin:0 0 .45em;text-wrap:balance}
+h1{font-size:clamp(46px,8vw,96px);font-weight:900}
+h2{font-size:clamp(32px,4.6vw,52px);font-weight:900}
+h3{font-size:21px;font-weight:800}
+p{margin:0 0 1em;max-width:66ch}
+.scene{min-height:100svh;scroll-snap-align:start;padding:clamp(56px,6vw,88px) max(5vw,16px) clamp(36px,4vw,60px);position:relative;display:flex;flex-direction:column;justify-content:center}
+.wrap{max-width:1240px;margin:0 auto;width:100%}
+.alt{background:var(--pan)}
+.green{background:var(--gd);color:#eef5f1}.green .mut{color:#b9d1c6}
+.mut{color:var(--mut)}.small{font-size:15px}
+.kick{font:800 15px Archivo,system-ui,sans-serif;color:var(--r);margin-bottom:10px;display:block}
+.green .kick{color:#ff8b80}
+.btn{font:800 17px Archivo,system-ui,sans-serif;border:0;border-radius:999px;padding:14px 24px;min-height:48px;cursor:pointer;background:var(--r);color:#fff;box-shadow:0 5px 0 #8f1f16;transition:transform .1s}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #8f1f16}
+.btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.btn:focus-visible,button:focus-visible{outline:3px solid #f2b705;outline-offset:3px}
+/* top bar */
+.awning{position:fixed;top:0;left:0;right:0;height:12px;z-index:30;background:repeating-linear-gradient(90deg,#0d5a42 0 40px,#fff 40px 80px)}
+.hud{position:fixed;top:20px;right:max(2vw,10px);z-index:31;display:flex;gap:8px;align-items:center}
+.hud button{font:700 14px Archivo,system-ui,sans-serif;border:1px solid var(--ln);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.dots{position:fixed;right:max(1.4vw,8px);top:50%;transform:translateY(-50%);z-index:30;display:flex;flex-direction:column;gap:9px}
+.dots a{width:12px;height:12px;border-radius:50%;background:var(--ln);display:block;border:2px solid var(--bg)}
+.dots a.on{background:var(--r);transform:scale(1.3)}
+@media(max-width:700px){.dots{display:none}}
+/* pitch bar */
+.pitch{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#14201b;color:#fff;display:none;align-items:center;gap:16px;padding:10px max(4vw,14px);font:700 15px Archivo,system-ui,sans-serif}
+.pitch.on{display:flex}
+.pitch .t{font:900 26px Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;min-width:3.2em}
+.pitch .blk{flex:1}.pitch .blk small{display:block;font:600 14px "Source Sans 3",sans-serif;color:#b9d1c6}
+.pitch .prog{position:absolute;left:0;top:0;height:4px;background:var(--r)}
+.pitch button{background:#fff2;color:#fff;border:0;border-radius:8px;padding:8px 12px;min-height:40px;cursor:pointer;font:700 14px Archivo,sans-serif}
+/* hero */
+.hero{background:linear-gradient(#f6e7c9,#f1d3a6);color:#14201b;padding-top:70px}
+.hero .sub{font:700 clamp(19px,2.3vw,26px)/1.25 Archivo,system-ui,sans-serif;color:#3d4a43;max-width:32ch;margin-bottom:18px}
+.herosvg{width:100%;height:clamp(220px,38vw,430px);display:block;margin:10px 0 22px}
+.rest{animation:bob 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes bob{50%{transform:translateY(-5px) rotate(-3deg)}}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+/* game */
+.gamebox{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:start}
+@media(max-width:900px){.gamebox{grid-template-columns:minmax(0,1fr)}}
+.arena{position:relative;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:repeating-linear-gradient(0deg,var(--tile) 0 58px,#bcae9b 58px 60px),var(--tile);box-shadow:inset 0 0 0 3px #0d5a42;user-select:none;touch-action:manipulation}
+.arena .aw{position:absolute;left:0;right:0;top:0;height:13%;background:repeating-linear-gradient(90deg,#0d5a42 0 8%,#fff 8% 16%);box-shadow:0 6px 0 #0003;z-index:2}
+.arena .bar{position:absolute;right:3%;bottom:4%;width:22%;height:12%;background:#6e4a2f;border-radius:8px;color:#f6e7c9;font:800 13px Archivo,sans-serif;display:grid;place-items:center;z-index:1}
+.tables{position:absolute;inset:20% 4% 20% 4%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:6%;z-index:1}
+.tb{position:relative;border:0;padding:0;background:none;cursor:pointer;display:grid;place-items:center}
+.tb .top{width:min(100%,130px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#c7d0d4);box-shadow:0 6px 0 #0002;position:relative;display:grid;place-items:center;transition:transform .15s}
+.tb:hover .top{transform:scale(1.04)}
+.tb .who{position:absolute;width:38%;aspect-ratio:1;border-radius:50%;background:#1f6f8b;top:-18%;left:31%;transition:opacity .4s,transform .4s}
+.tb .who::after{content:"";position:absolute;inset:22% 22% auto;height:40%;border-radius:50%;background:#f3c9a3}
+.tb .coaster{position:absolute;width:30%;aspect-ratio:1;border-radius:50%;right:12%;bottom:16%;background:#138a5e;box-shadow:inset 0 0 0 3px #fff6;transition:background .2s,transform .3s}
+.tb .coaster.red{background:#d93427;transform:scale(1.25);animation:pulse .6s ease-in-out infinite alternate}
+@keyframes pulse{to{box-shadow:inset 0 0 0 3px #fff6,0 0 0 6px #d9342755}}
+.tb .crumbs{position:absolute;inset:0;opacity:0;transition:opacity .2s;background:radial-gradient(circle at 40% 45%,#c88f4a 4%,transparent 5%),radial-gradient(circle at 58% 55%,#c88f4a 3%,transparent 4%),radial-gradient(circle at 48% 64%,#c88f4a 3.5%,transparent 4.5%),radial-gradient(circle at 36% 60%,#fff 14%,transparent 15%)}
+.tb.dirty .crumbs{opacity:1}
+.tb.nocoaster .coaster{display:none}
+.tb .tag{position:absolute;bottom:-4px;font:800 12px Archivo,sans-serif;padding:2px 8px;border-radius:99px;background:#14201b;color:#fff;opacity:0;transition:opacity .2s;white-space:nowrap}
+.tb.saved .tag,.tb.lost .tag{opacity:1}.tb.saved .tag{background:#0d5a42}.tb.lost .tag{background:#d93427}
+.bird{position:absolute;width:11%;z-index:3;pointer-events:none;left:0;top:0;will-change:transform}
+.bird svg{width:100%;display:block}
+.overlay{position:absolute;inset:0;z-index:5;background:#0a4433e6;color:#fff;display:grid;place-items:center;text-align:center;padding:24px}
+.overlay[hidden]{display:none}
+.overlay h3{font-size:clamp(24px,3vw,34px);margin-bottom:8px}
+.overlay p{margin:0 auto 16px;max-width:40ch}
+.hudg{position:absolute;left:3%;top:15%;z-index:4;display:flex;gap:8px}
+.pill{font:800 14px Archivo,sans-serif;background:#14201bdd;color:#fff;border-radius:99px;padding:5px 12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.side .score{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.side .sc{border-top:5px solid var(--ln);padding:8px 2px}
+.side .sc b{display:block;font:900 clamp(30px,4vw,44px)/1 Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.side .sc.a{border-color:var(--s)}.side .sc.b{border-color:var(--r)}
+.reveal{background:var(--y);border-radius:12px;padding:14px 16px;margin-top:12px}
+/* people */
+.people{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:1000px){.people{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.people{grid-template-columns:minmax(0,1fr)}}
+.pc{background:var(--bg);border-radius:14px;padding:18px;border:1px solid var(--ln)}
+.av{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:900 20px Archivo,sans-serif;color:#fff;margin-bottom:10px}
+.pc q{display:block;font:700 19px/1.35 Archivo,sans-serif;quotes:"«" "»";margin-top:10px;border-left:4px solid var(--r);padding-left:12px}
+.pc q.plain{quotes:none;font-weight:600;font-family:"Source Sans 3",sans-serif;font-style:italic}
+/* journey */
+.journey{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;padding-top:170px}
+.journey svg{position:absolute;left:0;top:0;width:100%;height:160px;overflow:visible}
+.st{border-top:3px solid var(--ln);padding-top:10px;font-size:15px}.st.low{border-color:var(--r)}
+.st h3{font-size:17px;margin-bottom:4px}.st p{margin:0 0 6px}
+.lb{font-weight:700;font-size:13px;color:var(--mut);display:block}
+@media(max-width:800px){.journey{grid-template-columns:minmax(0,1fr);padding-top:0}.journey svg{display:none}.st{border-top:0;border-left:3px solid var(--ln);padding:0 0 0 12px}.st.low{border-color:var(--r)}}
+.hmw{font:900 clamp(30px,4.8vw,60px)/1.08 Archivo,sans-serif;letter-spacing:-.02em;max-width:22ch;text-wrap:balance}
+.hmw em{font-style:normal;color:#ff8b80}
+/* matrix */
+.mx{display:grid;gap:10px;margin-top:18px}
+.mr{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 6.5em;gap:14px;align-items:center}
+.mr .n{font-weight:700}
+.track{height:26px;background:var(--pan);border-radius:6px;position:relative;overflow:hidden}
+.alt .track{background:var(--bg)}
+.fill{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--g);transition:width .9s cubic-bezier(.3,1.3,.5,1);display:flex;align-items:center;justify-content:flex-end;padding-right:8px;color:#fff;font:800 13px Archivo,sans-serif}
+.mr.dim .fill{background:var(--s)}
+.mr .why{grid-column:2/4;font-size:14px;color:var(--mut);margin-top:-6px;min-height:1.4em}
+.chip{display:inline-block;font:800 13px Archivo,sans-serif;padding:4px 10px;border-radius:99px;white-space:nowrap;text-align:center}
+.ok{background:#e3efea;color:#0d5a42}.warn{background:#fff3c4;color:#6b5600}.no{background:#fbe3e1;color:#b02a1f}.sup{background:#e6e7f0;color:#3c4066}
+@media(max-width:600px){.mr{grid-template-columns:minmax(0,1fr) 6em}.mr .track{grid-column:1/3;grid-row:2}.mr .why{grid-column:1/3}}
+.toggle{display:inline-flex;background:var(--bg);border:1px solid var(--ln);border-radius:999px;padding:4px}
+.toggle button{border:0;background:none;color:var(--ink);font:800 15px Archivo,sans-serif;padding:10px 16px;border-radius:999px;min-height:44px;cursor:pointer}
+.toggle button[aria-pressed=true]{background:var(--g);color:#fff}
+/* solution */
+.sol{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(20px,4vw,56px);align-items:center}
+@media(max-width:860px){.sol{grid-template-columns:minmax(0,1fr)}}
+.flip{width:min(78vw,320px);aspect-ratio:1;margin:0 auto;perspective:1000px;border:0;background:none;padding:0;cursor:pointer;display:block}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .8s cubic-bezier(.3,1.4,.5,1);transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;padding:34px;box-shadow:inset 0 0 0 10px #fff4,0 14px 0 #0003}
+.face b{font:900 clamp(26px,3vw,34px)/1.02 Archivo,sans-serif}
+.face span{font-size:14px;line-height:1.35;margin-top:8px;opacity:.95}
+.face.f{background:#138a5e}.face.k{background:#d93427;transform:rotateY(180deg)}
+.layers{display:grid;gap:12px}
+.ly{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:start;background:#0f3a2d;border-radius:14px;padding:14px}
+.ly .num{width:56px;height:56px;border-radius:12px;background:#138a5e;display:grid;place-items:center;font:900 24px Archivo,sans-serif}
+.ly.sp .num{background:#6c7192}
+.ly h3{margin-bottom:4px;font-size:19px}.ly p{margin:0;font-size:15.5px;color:#dbe9e2}
+/* prototypes */
+.protos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+@media(max-width:960px){.protos{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--bg);border:1px solid var(--ln);border-radius:14px;padding:18px}
+.sign{background:#fff;color:#14201b;border-radius:10px;border:1px solid #d6dfda;padding:14px;display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:12px;align-items:center;margin-top:10px}
+.sign h4{font:800 17px/1.15 Archivo,sans-serif;margin:0 0 6px;color:#0d5a42}.sign p{font-size:13.5px;line-height:1.35;margin:0 0 5px}
+.sign img{width:92px;height:92px;display:block}
+.ficha{border:2px solid #0d5a42;border-radius:10px;padding:12px 14px 12px 34px;margin:10px 0 0;font-size:15px}
+.ficha li{margin-bottom:6px}.ficha li::marker{font-weight:800;color:var(--g)}
+.kit{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center;margin-top:10px}
+.sticker{width:120px;height:120px;border-radius:50%;background:#0d5a42;color:#fff;display:grid;place-items:center;text-align:center;font:900 16px/1.05 Archivo,sans-serif;padding:14px;border:4px dashed #fff;outline:3px solid #0d5a42}
+.msg{background:#dcf8c6;color:#14201b;border-radius:12px 12px 12px 2px;padding:10px 12px;font-size:14px}
+@media(max-width:420px){.kit,.sign{grid-template-columns:minmax(0,1fr)}.sticker{margin:auto}}
+/* test */
+.big{display:flex;align-items:baseline;gap:.3em;flex-wrap:wrap;font:900 clamp(48px,9vw,120px)/1 Archivo,sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.big .from{color:var(--s);text-decoration:line-through;text-decoration-thickness:6px;text-decoration-color:var(--r)}
+.big .arr{font-size:.5em;color:var(--mut)}.big .to{color:var(--g)}
+.tgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:900px){.tgrid{grid-template-columns:minmax(0,1fr)}}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{text-align:left;vertical-align:top;padding:9px 8px;border-bottom:1px solid var(--ln)}
+th{font:700 13.5px Archivo,sans-serif;color:var(--mut)}
+td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.photos img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;display:block}
+.photos figure{margin:0}.photos figcaption{font-size:13.5px;color:var(--mut);margin-top:4px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--ln)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:700;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
+/* ods */
+.ods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:900px){.ods{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.ods{grid-template-columns:minmax(0,1fr)}}
+.od{border-radius:14px;padding:16px;color:#fff}.od b{font:900 44px/1 Archivo,sans-serif;display:block}.od h3{font-size:17px;margin:6px 0}.od p{font-size:14.5px;margin:0}
+.od.main{outline:4px solid var(--ink);outline-offset:3px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3vw,40px)}
+@media(max-width:800px){.g2{grid-template-columns:minmax(0,1fr)}}
+.end{text-align:center;align-items:center}
+.end .hmw{margin:20px auto;max-width:20ch}
+details{border:1px solid #245c48;border-radius:10px;padding:12px 16px;margin-top:18px;text-align:left;max-width:860px;width:100%}
+summary{font:800 17px Archivo,sans-serif;cursor:pointer;min-height:32px}
+.src{font-size:14.5px}.src li{margin-bottom:6px;overflow-wrap:anywhere}.src a{color:#9fe3c6}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rest,.tb .coaster.red{animation:none}.flip .in,.fill{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="pg" viewBox="0 0 120 90"><path d="M18 52 L0 44 L4 58 Z" fill="#5b5f7c"/><ellipse cx="52" cy="54" rx="40" ry="24" fill="#8a8fae"/><path d="M22 50 Q50 34 80 46 Q60 62 22 50Z" fill="#a4a8c4"/><path d="M30 56 Q52 46 76 52" stroke="#5b5f7c" stroke-width="3" fill="none"/><path d="M74 40 Q86 30 90 44 Q88 58 74 58Z" fill="#3f8f7a"/><path d="M78 46 Q86 44 88 52 Q84 58 76 56Z" fill="#8b5aa6" opacity=".8"/><circle cx="92" cy="30" r="13" fill="#7a7f9e"/><circle cx="96" cy="27" r="2.6" fill="#f08a24"/><circle cx="96.6" cy="27" r="1.2" fill="#111"/><path d="M104 30 L114 33 L104 35Z" fill="#3b3b3b"/><path d="M48 76 v12 M60 76 v12" stroke="#d0707a" stroke-width="3.5" stroke-linecap="round"/></symbol>
+<linearGradient id="tab" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9eef0"/><stop offset="1" stop-color="#c7d0d4"/></linearGradient>
+</defs></svg>
+
+<div class="awning" aria-hidden="true"></div>
+<div class="hud"><button id="pitchBtn" type="button">▶ Modo pitch 5:00</button><button id="fsBtn" type="button">Pantalla completa</button></div>
+<nav class="dots" id="dots" aria-label="Escenas"></nav>
+<div class="pitch" id="pitch" role="status"><div class="prog" id="pprog"></div><span class="t" id="ptime">5:00</span><span class="blk" id="pblk"></span><button id="pStop" type="button">Parar</button></div>
+
+<!-- 1 PORTADA -->
+<section class="scene hero" id="inicio" data-name="Inicio"><div class="wrap">
+<span class="kick">BarrioLAB · Creatividad e Innovación · Universidad Europea</span>
+<h1>Terraza Sin Migas</h1>
+<p class="sub">Cómo una terraza de barrio deja de alimentar a las palomas sin dañarlas y sin contratar a nadie.</p>
+<svg class="herosvg" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Palomas sobre el toldo de Convento 2 y una esperando en la silla junto a una mesa con restos">
+<rect width="1200" height="270" fill="#e8c99a"/>
+<rect x="760" y="120" width="170" height="150" fill="#9a6b45"/><rect x="774" y="134" width="64" height="122" fill="#6e4a2f"/><rect x="852" y="134" width="64" height="122" fill="#6e4a2f"/>
+<rect x="120" y="128" width="420" height="40" rx="4" fill="#123b2e"/><text x="330" y="156" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="24" fill="#f6e7c9">CONVENTO 2</text>
+<rect x="0" y="54" width="1200" height="22" rx="11" fill="#5e6266"/>
+<rect x="0" y="66" width="1200" height="44" fill="#0d5a42"/>
+<g id="stripes" fill="#fff"></g>
+<rect x="0" y="108" width="1200" height="6" fill="#000" opacity=".12"/>
+<use href="#pg" x="150" y="2" width="80" height="60"/><use href="#pg" x="520" y="0" width="84" height="63"/><use href="#pg" x="980" y="2" width="76" height="57"/><use href="#pg" x="340" y="4" width="72" height="54"/>
+<rect x="0" y="270" width="1200" height="150" fill="#cfc4b4"/>
+<g stroke="#bcae9b" stroke-width="2"><path d="M0 310 H1200 M0 360 H1200 M100 270 v40 M300 310 v50 M520 270 v40 M760 310 v50 M980 270 v40 M200 360 v60 M640 360 v60 M1100 360 v60"/></g>
+<ellipse cx="560" cy="392" rx="210" ry="18" fill="#000" opacity=".14"/>
+<rect x="548" y="268" width="24" height="120" fill="#3d4447"/><rect x="500" y="380" width="120" height="10" rx="5" fill="#3d4447"/>
+<ellipse cx="560" cy="270" rx="200" ry="38" fill="#9aa6ab" opacity=".35"/><ellipse cx="560" cy="262" rx="200" ry="38" fill="url(#tab)"/>
+<ellipse cx="500" cy="258" rx="62" ry="15" fill="#fff" stroke="#d6dde0" stroke-width="3"/>
+<g fill="#c88f4a"><circle cx="486" cy="254" r="4"/><circle cx="508" cy="258" r="3"/><circle cx="520" cy="252" r="3.5"/><circle cx="440" cy="270" r="3"/><circle cx="600" cy="276" r="3.5"/></g>
+<ellipse cx="672" cy="262" rx="30" ry="9" fill="#a82a20"/><ellipse cx="672" cy="258" rx="30" ry="9" fill="#d93427"/>
+<text x="672" y="262" text-anchor="middle" font-family="Archivo,sans-serif" font-size="9" font-weight="800" fill="#fff">YA ME VOY</text>
+<g stroke="#2f3537" stroke-width="7" stroke-linecap="round" fill="none"><path d="M860 400 V300 M940 400 V300 M850 300 H950 M856 300 V210 M944 300 V210 M856 214 H944 M856 250 H944"/></g>
+<g class="rest"><use href="#pg" x="836" y="140" width="110" height="82"/></g>
+<use href="#pg" x="1060" y="336" width="88" height="66"/>
+<rect x="954" y="150" width="190" height="56" rx="12" fill="#14201b"/><path d="M954 186 l-18 10 18 -2z" fill="#14201b"/>
+<text x="1049" y="174" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="17" fill="#fff">Llego en 3–4 s</text><text x="1049" y="195" text-anchor="middle" font-family="Archivo,sans-serif" font-size="13" font-weight="600" fill="#cfe9dc">desde el toldo</text>
+</svg>
+<div class="row"><a class="btn" href="#juego" style="text-decoration:none;display:inline-flex;align-items:center">Juega: ¿llegas antes que la paloma?</a><span class="small" style="color:#3d4a43">Convento 2 Bar &amp; Restaurant · C/ Guillem de Castro, 108, València</span></div>
+</div></section>
+
+<!-- 2 JUEGO -->
+<section class="scene alt" id="juego" data-name="El juego"><div class="wrap">
+<span class="kick">El gancho · ahora sois Yuyu, la camarera</span>
+<h2>Tienes 3 segundos. La paloma, también.</h2>
+<div class="gamebox">
+<div class="arena" id="arena">
+<div class="aw"></div><div class="bar">BARRA</div>
+<div class="hudg"><span class="pill" id="gRound">Ronda A</span><span class="pill" id="gTime">0:25</span></div>
+<div class="tables" id="tables"></div>
+<div class="overlay" id="ov"><div><h3 id="ovT">Ronda A · sin posavasos</h3><p id="ovP">Los clientes se levantan sin avisar. Toca una mesa con restos para recogerla antes de que baje la paloma del toldo. Yuyu solo puede recoger una mesa a la vez.</p><button class="btn" id="ovBtn" type="button">Empezar ronda A</button></div></div>
+</div>
+<div class="side">
+<p>La regla del juego sale de lo que medimos en la terraza: una paloma tarda <b>3–4 segundos</b> en llegar desde el toldo a una mesa recién libre. Primero jugáis como trabaja hoy el bar; después, con el posavasos «Ya me voy».</p>
+<div class="score"><div class="sc a"><span class="small mut">Ronda A · sin posavasos</span><b id="sA">—</b><span class="small mut" id="sA2">mesas salvadas</span></div><div class="sc b"><span class="small mut">Ronda B · con posavasos</span><b id="sB">—</b><span class="small mut" id="sB2">mesas salvadas</span></div></div>
+<div class="reveal" id="reveal" hidden><b>En la terraza real pasó lo mismo.</b> El 23 de noviembre medimos la recogida media: <b>91,7 s sin prototipos y 64,5 s con ellos</b>. La paloma llegó antes que la camarera en 2 de 3 mesas sin posavasos y en 1 de 4 con él.</div>
+<p class="small mut" style="margin-top:12px">Juego de demostración: el tiempo de vuelo (3,5 s) y la idea son reales; el ritmo de clientes está acelerado para que quepa en 25 segundos.</p>
+</div>
+</div>
+</div></section>
+
+<!-- 3 EMPATIZAR -->
+<section class="scene" id="empatizar" data-name="Empatizar"><div class="wrap">
+<span class="kick">Fase 1 · Empatizar</span>
+<h2>Cuatro personas, una terraza de seis mesas</h2>
+<p>Dos visitas (14 y 16 de noviembre de 2026), cuatro entrevistas grabadas con permiso, 100 minutos en total. Wang Lifen respondió en chino y su hijo Hao hizo de intérprete.</p>
+<div class="people">
+<div class="pc"><div class="av" style="background:#0d5a42">J</div><h3>Chen Jianguo «Juan», 56</h3><span class="small mut">Dueño · barra y compras</span><q>Palomas es problema de la calle. Yo qué hago, ¿yo solo?</q></div>
+<div class="pc"><div class="av" style="background:#6c7192">L</div><h3>Wang Lifen, 52</h3><span class="small mut">Copropietaria · cocina</span><q class="plain">Ha visto palomas en la mesa de al lado cuando un plato tarda en salir, y le preocupa la comida.</q></div>
+<div class="pc"><div class="av" style="background:#1f6f8b">H</div><h3>Chen Hao «Hugo», 24</h3><span class="small mut">Terraza, barra y redes</span><q>Si el cartel lo dice el Ayuntamiento, con la multa, es diferente.</q></div>
+<div class="pc"><div class="av" style="background:#d93427">Y</div><h3>Zhou Xiaoyu «Yuyu», 27</h3><span class="small mut">Camarera de terraza</span><q>A veces el cliente todavía se está poniendo la chaqueta y ya está en la silla.</q></div>
+</div>
+<p class="small mut" style="margin-top:16px">Lo que ya habían probado: CDs en las sombrillas (retirados por riesgo de multa), búho de plástico (una semana) y ultrasonidos de unos 30 € (sin efecto). Hoy cuesta media hora de limpieza al día, una mesa que nadie quiere (unos 100 € de tasa al año) y 2–3 reseñas sobre palomas.</p>
+</div></section>
+
+<!-- 4 JOURNEY -->
+<section class="scene alt" id="journey" data-name="Journey"><div class="wrap">
+<span class="kick">Customer Journey Map · cliente de terraza</span>
+<h2>El peor momento no es comer: es justo después</h2>
+<div class="journey">
+<svg viewBox="0 0 600 160" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="60" x2="600" y2="60" stroke="currentColor" stroke-opacity=".18" stroke-dasharray="4 6"/><path id="jpath" d="M50 52 C90 52 110 48 150 48 S220 125 250 128 S320 78 350 78 S420 148 450 148 S520 105 550 110" fill="none" stroke="var(--r)" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
+<div class="st"><h3>1. Llega</h3><p>Palomas y excrementos en sillas.</p><span class="lb">Emoción</span><p>Duda</p><span class="lb">Oportunidad</span><p>Sillas limpias, «terraza cuidada».</p></div>
+<div class="st"><h3>2. Pide</h3><p>Las palomas rondan el suelo.</p><span class="lb">Emoción</span><p>Neutra</p><span class="lb">Oportunidad</span><p>Cartel de mesa.</p></div>
+<div class="st low"><h3>3. Come</h3><p>Alguna sube a la mesa de al lado.</p><span class="lb">Emoción</span><p>Muy negativa</p><span class="lb">Oportunidad</span><p>Bocadillo en papel o con campana.</p></div>
+<div class="st"><h3>4. Paga</h3><p>Deja migas; la paloma espera.</p><span class="lb">Emoción</span><p>Indiferente</p><span class="lb">Oportunidad</span><p>Girar el posavasos.</p></div>
+<div class="st low"><h3>5. Mesa vacía</h3><p>Paloma en 3–4 s; recoger, 3–5 min.</p><span class="lb">Emoción</span><p>Dolor del bar</p><span class="lb">Oportunidad</span><p>Recoger en menos de 60 s.</p></div>
+<div class="st"><h3>6. Después</h3><p>Asocia el bar con palomas.</p><span class="lb">Emoción</span><p>Negativa</p><span class="lb">Oportunidad</span><p>La terraza sin palomas.</p></div>
+</div>
+</div></section>
+
+<!-- 5 RETO -->
+<section class="scene green" id="reto" data-name="Reto"><div class="wrap">
+<span class="kick">Fase 2 · Definir</span>
+<p class="mut" style="font-size:19px">El problema no son las palomas: es la comida que la terraza deja a su alcance durante minutos. Un bar solo no puede resolverlo, y tiene poco tiempo y 200–300 € de presupuesto.</p>
+<p class="hmw">¿Cómo podríamos conseguir que la terraza de Convento 2 <em>deje de ser un comedero</em> para palomas, sin dañarlas, con medidas que un bar pequeño pueda mantener y que se contagien al resto de la calle?</p>
+<p class="mut small">Sub-reto: reducir a menos de un minuto el tiempo que una mesa con restos queda al alcance de las palomas. Hallazgo inesperado: barrían los excrementos en seco y sin protección.</p>
+</div></section>
+
+<!-- 6 IDEAR -->
+<section class="scene" id="idear" data-name="Idear"><div class="wrap">
+<span class="kick">Fase 3 · Idear · 13 ideas con SCAMPER y relaciones forzadas</span>
+<h2>La familia cambió el ranking</h2>
+<div class="row" style="justify-content:space-between"><p style="margin:0">Cinco criterios de 1 a 5 (viabilidad, coste bajo, impacto, originalidad y ODS), máximo 25. Pulsa para ver qué cambió al enseñar los bocetos al bar.</p>
+<div class="toggle" role="group" aria-label="Versión de la matriz"><button type="button" id="v1" aria-pressed="true">Antes</button><button type="button" id="v2" aria-pressed="false">Después de la familia</button></div></div>
+<div class="mx" id="mx"></div>
+<p class="small mut" style="margin-top:14px">Semáforo → posavasos de dos caras · Paraguas → campana para el plato · Grupo de WhatsApp → red de bares. Descartadas desde el inicio: ultrasonidos, cetrería (unos 120 € por sesión), redes en la acera y cualquier veneno, pegamento o captura.</p>
+</div></section>
+
+<!-- 7 SOLUCIÓN -->
+<section class="scene green" id="solucion" data-name="Solución"><div class="wrap">
+<span class="kick">La solución</span>
+<h2>Una vuelta al posavasos</h2>
+<div class="sol">
+<div><button class="flip" id="flip" type="button" aria-label="Girar el posavasos"><div class="in"><div class="face f"><b>Estoy disfrutando</b><span>Encara estic gaudint<br>Still enjoying<br>正在用餐</span></div><div class="face k"><b>¡Ya me voy!</b><span>Mesa lista para recoger<br>Me'n vaig! · I'm leaving!<br>我要走了，可以收桌</span></div></div></button>
+<p class="mut small" style="text-align:center;margin-top:16px">Tócalo para girarlo, como hace el cliente al pagar.</p></div>
+<div class="layers">
+<div class="ly"><span class="num">1</span><div><h3>Operativa: la mesa no espera</h3><p>Posavasos que se ve desde la barra, recogida en menos de 60 s, cubo de restos con tapa, bocadillos en papel y limpieza siempre en húmedo, con guantes y mascarilla.</p></div></div>
+<div class="ly"><span class="num">2</span><div><h3>Comunicación: lo dice la ley, no la camarera</h3><p>Cartel de mesa en cuatro idiomas con la multa municipal (750–3.000 €) y QR a la campaña «No alimentes el problema».</p></div></div>
+<div class="ly"><span class="num">3</span><div><h3>Comunidad: que no se muden al bar de al lado</h3><p>Alianza «Terrazas Sin Migas» con el kebab y la cafetería de la esquina, grupo de WhatsApp, aviso conjunto al Ayuntamiento y reclamación por escrito por los nidos del balcón.</p></div></div>
+<div class="ly sp"><span class="num">+</span><div><h3>Apoyo físico, cuando haya caja</h3><p>Pinchos romos sin nidos activos y gel óptico: unos 223 € autoinstalado, dentro de los 200–300 € que acepta el dueño.</p></div></div>
+</div>
+</div>
+</div></section>
+
+<!-- 8 PROTOTIPAR -->
+<section class="scene" id="prototipar" data-name="Prototipos"><div class="wrap">
+<span class="kick">Fase 4 · Prototipar · menos de 15 € en impresión</span>
+<h2>Cuatro prototipos que caben en la rutina del bar</h2>
+<div class="protos">
+<div class="card"><h3>P2 · Cartel de mesa con QR</h3><span class="small mut">A6 plastificado</span>
+<div class="sign"><div><h4>Esta terraza no da de comer a las palomas</h4><p>No les eches comida: en València está prohibido y se multa con 750 a 3.000 €. ¿Has terminado? Gira el posavasos.</p><p><b>EN</b> Please don't feed the pigeons. Finished? Flip the coaster.</p><p><b>VA</b> No els tires menjar. Has acabat? Gira el posagots.</p><p><b>中文</b> 请勿投喂鸽子。用餐结束请翻转杯垫。</p></div><img src="img/qr.png" alt="Código QR a la campaña municipal No alimentes el problema"></div></div>
+<div class="card"><h3>P3 · Ficha «Mesa limpia en 60 s»</h3><span class="small mut">A5 junto a la barra</span>
+<ol class="ficha"><li>Posavasos rojo o cliente levantado: recoge en menos de 60 s.</li><li>Si Yuyu está ocupada, sale quien esté en la barra.</li><li>Restos al cubo con tapa, nunca al suelo.</li><li>Bayeta en mesa y silla.</li><li>Excrementos: primero agua, guantes y mascarilla. Nunca barrer en seco.</li></ol></div>
+<div class="card"><h3>P4 · Kit de la alianza</h3><span class="small mut">Pegatina y mensaje para los bares vecinos</span>
+<div class="kit"><div class="sticker">Terrazas Sin Migas</div><div class="msg">Hola, somos el Convento 2. Si solo actúa un bar, las palomas se cambian de terraza. ¿Os unís a «Terrazas Sin Migas»?</div></div></div>
+</div>
+<p class="small mut" style="margin-top:14px">P1, el posavasos, está en la escena anterior. Iteraciones tras el test con la familia: cuatro idiomas (vienen muchos estudiantes chinos), papel en lugar de cestas y la regla de limpieza en húmedo.</p>
+</div></section>
+
+<!-- 9 TESTEAR -->
+<section class="scene alt" id="testear" data-name="Test"><div class="wrap">
+<span class="kick">Fase 5 · Testear · lunes 23/11/2026, 13:25–14:10</span>
+<h2>Recogida media, sin y con prototipos</h2>
+<div class="big" id="big"><span class="from">91,7 s</span><span class="arr">→</span><span class="to" id="bigTo">91,7 s</span></div>
+<div class="tgrid" style="margin-top:24px">
+<div><table class="stack"><thead><tr><th>Indicador</th><th class="r">A · sin</th><th class="r">B · con</th><th>Resultado</th></tr></thead><tbody>
+<tr><td>Tiempo hasta la 1.ª paloma*</td><td class="r">33,5 s</td><td class="r">62,5 s</td><td><span class="chip ok">Sube</span></td></tr>
+<tr><td>Mesas donde la paloma llegó antes</td><td class="r">2 de 3</td><td class="r">1 de 4</td><td><span class="chip ok">Baja</span></td></tr>
+<tr><td>Palomas por conteo (media)</td><td class="r">5,5</td><td class="r">5,5</td><td><span class="chip no">Igual</span></td></tr>
+<tr><td>Palomas sobre mesas o sillas</td><td class="r">0,50</td><td class="r">0,25</td><td><span class="chip ok">Baja</span></td></tr>
+<tr><td>Mesas que giraron el posavasos</td><td class="r">—</td><td class="r">2 de 4</td><td><span class="chip ok">Justo</span></td></tr>
+<tr><td>Clientes que entienden el cartel</td><td class="r">—</td><td class="r">4 de 5</td><td><span class="chip ok">Sí</span></td></tr>
+<tr><td>Conflictos con clientes</td><td class="r">0</td><td class="r">0</td><td><span class="chip ok">Sí</span></td></tr>
+</tbody></table>
+<p class="small mut" style="margin-top:8px">* Solo mesas donde una paloma tocó mesa o silla. Un único día: es una señal, no una prueba concluyente. Objetivo: menos de 60 s (casi: −27,2 s).</p>
+<p><b>Lo que aprendimos:</b> la señal solo sirve si se ve (en la mesa M2 un vaso tapaba el posavasos y la recogida tardó 89 s) y quien viene por primera vez no entiende el gesto. Versión 2: «Al irte, déjalo en el borde» y un dibujo del gesto en el cartel.</p></div>
+<div class="photos"><figure><img src="img/foto1.jpg" alt="Una paloma blanca y una gris sobre una mesa libre de la terraza"><figcaption>Dos palomas esperan sobre una mesa libre.</figcaption></figure><figure><img src="img/foto2.jpg" alt="Una paloma busca migas entre los pies de un cliente y las patas de la mesa"><figcaption>Una paloma busca migas bajo la mesa.</figcaption></figure></div>
+</div>
+</div></section>
+
+<!-- 10 IMPACTO -->
+<section class="scene" id="impacto" data-name="Impacto"><div class="wrap">
+<span class="kick">Impacto esperado y ODS</span>
+<h2>Lo que cambia en tres meses</h2>
+<div class="ods">
+<div class="od main" style="background:#f99d26"><b>11</b><h3>Ciudades sostenibles · principal</h3><p>Meta 11.6: calle más limpia y convivencia ética con la fauna urbana.</p></div>
+<div class="od" style="background:#bf8b2e"><b>12</b><h3>Consumo responsable</h3><p>Meta 12.5: restos en un cubo cerrado, no en el suelo.</p></div>
+<div class="od" style="background:#19486a"><b>17</b><h3>Alianzas</h3><p>Meta 17.17: bares que colaboran entre sí y con el Ayuntamiento.</p></div>
+<div class="od" style="background:#a21942"><b>8</b><h3>Trabajo decente</h3><p>Metas 8.3 y 8.8: apoyo a un negocio familiar y limpieza segura.</p></div>
+</div>
+<div class="g2" style="margin-top:28px">
+<table class="stack"><thead><tr><th>Indicador</th><th>Hoy</th><th>Meta</th></tr></thead><tbody>
+<tr><td>Recogida en hora punta</td><td>91,7 s (64,5 s con prototipo)</td><td>Menos de 60 s</td></tr>
+<tr><td>Mesa del fondo</td><td>Sin uso</td><td>Ocupada cada día</td></tr>
+<tr><td>Barrido en seco</td><td>Cada mañana</td><td>Nunca</td></tr>
+<tr><td>Aves en el plan de plagas</td><td>No</td><td>Sí, el primer mes</td></tr>
+<tr><td>Bares en la alianza</td><td>0</td><td>2 el primer mes</td></tr>
+<tr><td>Reseñas nuevas sobre palomas</td><td>2–3</td><td>Ninguna</td></tr>
+</tbody></table>
+<div><p><b>Lo que no prometemos:</b> acabar con las palomas de la calle. València contaba 32.197 en el primer trimestre de 2026 y su población depende del plan municipal. Lo que está en manos del bar es dejar de alimentarlas.</p>
+<p class="small mut">Respaldo técnico: la paloma urbana vive cerca de su dormidero y reducir la comida baja más la población que capturarlas (Basilea, Barcelona). Envenenar o usar pegamento es delito (art. 340 bis CP).</p></div>
+</div>
+</div></section>
+
+<!-- 11 CIERRE -->
+<section class="scene green end" id="cierre" data-name="Cierre"><div class="wrap" style="display:flex;flex-direction:column;align-items:center">
+<button class="flip" id="flip2" type="button" aria-label="Girar el posavasos final" style="width:min(60vw,220px)"><div class="in"><div class="face f"><b>Estoy disfrutando</b></div><div class="face k"><b>¡Ya me voy!</b></div></div></button>
+<p class="hmw">Una vuelta y la terraza deja de alimentar el problema.</p>
+<p class="mut">Proyecto BarrioLAB · Grado en Marketing · Universidad Europea · Innovation Fair, diciembre de 2026</p>
+<details><summary>Fuentes</summary><ul class="src">
+<li>Entrevistas propias al equipo de Convento 2, 14 y 16 de noviembre de 2026; prueba en terraza y 5 clientes, 23 de noviembre de 2026.</li>
+<li>Ayuntamiento de València (27/05/2026). Campaña «No alimentes el problema». <a href="https://www.valencia.es/cas/actualidad/-/content/campa%C3%B1a-no-alimentes-el-problema-coloms-val%C3%A8ncia">valencia.es</a></li>
+<li>ESdiario (27/05/2026). Multas de hasta 3.000 euros por dar de comer a las palomas. <a href="https://www.esdiario.com/comunidad-valenciana/valencia/260527/188931/valencia-endurece-guerra-palomas-multas-3-000-euros-darles-comer.html">esdiario.com</a></li>
+<li>Ayuntamiento de València. Estrategia para reducir la población de palomas. <a href="https://www.valencia.es/cas/actualidad/-/content/estrategia-integral-control-sobrepoblaci%C3%B3n-palomas-val%C3%A8ncia">valencia.es</a></li>
+<li>Senar, J. C., et al. (2017). Reducing the availability of food to control feral pigeons. Pest Management Science. <a href="https://pubmed.ncbi.nlm.nih.gov/26947574/">PubMed</a></li>
+<li>Haag-Wackernagel, D. Street pigeons in Basel. <a href="https://www.researchgate.net/profile/Daniel-Haag-Wackernagel/publication/242876333_Street_pigeons_in_Basel/links/5bd95eac299bf1124faf82b7/Street-pigeons-in-Basel.pdf">ResearchGate</a></li>
+<li>INSST. Fichas de agentes biológicos: Cryptococcus neoformans y Chlamydia psittaci. <a href="https://www.insst.es/agentes-biologicos-basebio/bacterias/chlamydia-psittaci">insst.es</a></li>
+<li>Pacto Mundial de la ONU España. Los ODS. <a href="https://www.pactomundial.org/que-puedes-hacer-tu/ods/">pactomundial.org</a></li>
+</ul></details>
+</div></section>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// toldo
+$('#stripes').innerHTML=Array.from({length:15},(_,i)=>`<rect x="${40+i*80}" y="66" width="40" height="44"/>`).join('');
+
+// dots + keyboard
+const scenes=$$('.scene');
+$('#dots').innerHTML=scenes.map(s=>`<a href="#${s.id}" title="${s.dataset.name}" aria-label="${s.dataset.name}"></a>`).join('');
+const dots=$$('#dots a');
+let cur=0;
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.45){cur=scenes.indexOf(e.target);dots.forEach((d,i)=>d.classList.toggle('on',i===cur));e.target.dispatchEvent(new Event('enter'))}})},{threshold:[.45]});
+scenes.forEach(s=>io.observe(s));
+const go=i=>{i=Math.max(0,Math.min(scenes.length-1,i));scenes[i].scrollIntoView({behavior:reduce?'auto':'smooth'})};
+addEventListener('keydown',e=>{
+  if(e.target.closest('input,textarea'))return;
+  if(['ArrowDown','PageDown'].includes(e.key)||(e.key===' '&&!e.target.closest('button'))){e.preventDefault();go(cur+1)}
+  else if(['ArrowUp','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+  else if(e.key==='f'||e.key==='F'){fs()}
+  else if(e.key==='p'||e.key==='P'){togglePitch()}
+});
+// fullscreen
+function fs(){try{if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else document.exitFullscreen().catch(()=>{})}catch(e){}}
+$('#fsBtn').addEventListener('click',fs);
+
+// pitch mode
+const blocks=[[0,30,'Gancho','El juego: ¿llegas antes que la paloma?','juego'],[30,75,'Empatizar','La familia, sus citas y el journey','empatizar'],[75,105,'Reto','El «¿Cómo podríamos…?»','reto'],[105,150,'Idear','SCAMPER, relaciones forzadas y la matriz','idear'],[150,210,'Prototipo','Posavasos, cartel, ficha y kit','solucion'],[210,255,'Testeo','91,7 → 64,5 s; 4 de 5 entienden el cartel','testear'],[255,300,'Impacto','ODS 11, 12 y 17 y cierre con el posavasos','impacto']];
+let pT=null,pStart=0,lastBlk=-1;
+function togglePitch(){pT?stopPitch():startPitch()}
+function startPitch(){pStart=performance.now();lastBlk=-1;$('#pitch').classList.add('on');$('#pitchBtn').textContent='■ Pitch en marcha';pT=setInterval(tickPitch,250);tickPitch()}
+function stopPitch(){clearInterval(pT);pT=null;$('#pitch').classList.remove('on');$('#pitchBtn').textContent='▶ Modo pitch 5:00'}
+function tickPitch(){
+  const t=(performance.now()-pStart)/1000, left=Math.max(0,300-t);
+  $('#ptime').textContent=`${Math.floor(left/60)}:${String(Math.floor(left%60)).padStart(2,'0')}`;
+  $('#pprog').style.width=Math.min(100,t/3)+'%';
+  const bi=blocks.findIndex(b=>t>=b[0]&&t<b[1]);
+  if(bi<0){$('#pblk').innerHTML='Tiempo<small>Cierre: «Una vuelta y la terraza deja de alimentar el problema.»</small>';if(lastBlk!==99){lastBlk=99;go(scenes.length-1)}return}
+  const b=blocks[bi];$('#pblk').innerHTML=`${b[2]} · ${Math.floor(b[0]/60)}:${String(b[0]%60).padStart(2,'0')}–${Math.floor(b[1]/60)}:${String(b[1]%60).padStart(2,'0')}<small>${b[3]}</small>`;
+  if(bi!==lastBlk){lastBlk=bi;go(scenes.findIndex(s=>s.id===b[4]))}
+}
+$('#pitchBtn').addEventListener('click',togglePitch);$('#pStop').addEventListener('click',stopPitch);
+
+// ===== GAME =====
+const arena=$('#arena'), tablesEl=$('#tables');
+const FLY=3500, ROUND=25000, CLEAN=1500, WARN=2600;
+tablesEl.innerHTML=Array.from({length:6},(_,i)=>`<button class="tb nocoaster" type="button" data-i="${i}" aria-label="Mesa ${i+1}"><div class="top"><div class="crumbs"></div><div class="who"></div><div class="coaster"></div></div><span class="tag"></span></button>`).join('');
+const T=$$('.tb').map(el=>({el,state:'occ',bird:null,timers:[],queued:false,since:0}));
+let round='A',running=false,busy=false,endAt=0,timers=[],res={A:null,B:null},stats;
+const later=(f,ms,arr=timers)=>{const id=setTimeout(f,ms);arr.push(id);return id};
+function birdEl(){const b=document.createElement('div');b.className='bird';b.innerHTML='<svg viewBox="0 0 120 90"><use href="#pg"/></svg>';arena.appendChild(b);return b}
+function center(el){const a=arena.getBoundingClientRect(),r=el.querySelector('.top').getBoundingClientRect();return[r.left-a.left+r.width/2,r.top-a.top+r.height/2]}
+function setState(t,s){t.state=s;t.el.classList.toggle('dirty',s==='dirty'||s==='lost');t.el.querySelector('.who').style.opacity=(s==='occ'||s==='leaving')?1:0;t.el.querySelector('.coaster').classList.toggle('red',s==='leaving')}
+function flash(t,cls,txt){t.el.classList.remove('saved','lost');t.el.classList.add(cls);t.el.querySelector('.tag').textContent=txt;later(()=>t.el.classList.remove(cls),1100)}
+function leave(t){
+  if(!running||t.state!=='occ')return;
+  if(round==='B'){setState(t,'leaving');later(()=>empty(t),WARN)}else empty(t);
+}
+function empty(t){
+  if(!running)return;
+  t.since=performance.now();
+  if(t.queued){t.queued=false;cleanNow(t,true);return}
+  setState(t,'dirty');
+  const b=birdEl(),aw=arena.getBoundingClientRect(),[x,y]=center(t.el),bw=b.offsetWidth;
+  const sx=Math.random()*(aw.width-bw);
+  b.style.transition='none';b.style.transform=`translate(${sx}px,${aw.height*.02}px)`;b.offsetWidth;
+  b.style.transition=`transform ${FLY}ms cubic-bezier(.5,0,.6,1)`;b.style.transform=`translate(${x-bw/2}px,${y-bw*.75}px)`;
+  t.bird=b;
+  t.landT=later(()=>{if(t.state==='dirty'){setState(t,'lost');stats.lost++;flash(t,'lost','¡Paloma!');later(()=>{shoo(t);reset(t)},1600)}},FLY);
+}
+function shoo(t){const b=t.bird;if(!b)return;t.bird=null;b.style.transition='transform .7s ease-in,opacity .7s';b.style.transform+=` translate(${Math.random()>.5?160:-160}px,-260px)`;b.style.opacity=0;setTimeout(()=>b.remove(),800)}
+function reset(t){setState(t,'empty');later(()=>{if(running){setState(t,'occ');schedule(t)}},1200+Math.random()*1200)}
+function cleanNow(t,pre){
+  busy=true;arena.style.cursor='wait';clearTimeout(t.landT);
+  const rt=pre?0.4:(performance.now()-t.since)/1000;stats.times.push(rt);
+  setState(t,'cleaning');shoo(t);
+  later(()=>{busy=false;arena.style.cursor='';stats.saved++;flash(t,'saved',pre?'¡A tiempo!':`${rt.toFixed(1)} s`);reset(t)},pre?300:CLEAN);
+}
+function schedule(t){later(()=>leave(t),800+Math.random()*5200)}
+tablesEl.addEventListener('click',e=>{
+  const el=e.target.closest('.tb');if(!el||!running)return;const t=T[+el.dataset.i];
+  if(t.state==='leaving'&&!t.queued){t.queued=true;t.el.querySelector('.tag').textContent='Voy';t.el.classList.add('saved');return}
+  if(busy){return}
+  if(t.state==='dirty')cleanNow(t,false);
+});
+function start(){
+  timers.forEach(clearTimeout);timers=[];$$('.bird').forEach(b=>b.remove());
+  stats={saved:0,lost:0,times:[]};busy=false;running=true;$('#ov').hidden=true;
+  $('#gRound').textContent=round==='A'?'Ronda A · sin posavasos':'Ronda B · con posavasos';
+  T.forEach(t=>{t.queued=false;t.el.classList.toggle('nocoaster',round==='A');t.el.classList.remove('saved','lost');setState(t,'occ');schedule(t)});
+  endAt=performance.now()+ROUND;tick();
+}
+function tick(){
+  if(!running)return;const left=Math.max(0,endAt-performance.now());
+  $('#gTime').textContent='0:'+String(Math.ceil(left/1000)).padStart(2,'0');
+  if(left<=0)return finish();requestAnimationFrame(tick);
+}
+function finish(){
+  running=false;timers.forEach(clearTimeout);timers=[];busy=false;arena.style.cursor='';
+  T.forEach(t=>{shoo(t);t.el.classList.remove('saved','lost')});
+  const tot=stats.saved+stats.lost;res[round]={...stats};
+  const avg=stats.times.length?(stats.times.reduce((a,b)=>a+b,0)/stats.times.length).toFixed(1).replace('.',','):'—';
+  $('#s'+round).textContent=`${stats.saved} de ${tot}`;$('#s'+round+'2').textContent=`mesas salvadas · reacción media ${avg} s`;
+  if(round==='A'){
+    round='B';$('#ovT').textContent=`Ronda A: ${stats.lost} ${stats.lost===1?'paloma comió':'palomas comieron'}`;
+    $('#ovP').innerHTML='Ahora el cliente gira el posavasos a <b style="color:#ff8b80">rojo</b> al pagar, unos segundos antes de irse. Toca la mesa en cuanto lo veas: Yuyu la apunta aunque esté ocupada y llega a tiempo.';
+    $('#ovBtn').textContent='Empezar ronda B';
+  }else{
+    round='A';const a=res.A;
+    const better=a&&stats.lost<a.lost;
+    $('#ovT').textContent=better?'El posavasos os ha ganado tiempo':'Hoy ha ganado la paloma';
+    $('#ovP').textContent=`Palomas que comieron: ${a?a.lost:'—'} sin posavasos y ${stats.lost} con él. `+(better?'En Convento 2 medimos lo mismo: mirad el resultado real a la derecha.':'Tocad la mesa en cuanto el posavasos se ponga rojo: Yuyu puede apuntarla aunque esté recogiendo otra. En la terraza real sí funcionó.');
+    $('#ovBtn').textContent='Volver a jugar';$('#reveal').hidden=false;
+  }
+  $('#ov').hidden=false;
+}
+$('#ovBtn').addEventListener('click',start);
+
+// ===== MATRIX =====
+const rows=[
+["I10 Alianza de bares",[3,5,5,5,5],[3,5,5,5,5],"Buena relación con dos bares; dudan de compartir gastos. Empezamos con dos."],
+["I2 Posavasos «Ya me voy»",[5,5,4,4,3],[5,5,4,4,3],"Validada: «Esto es fácil». Se añaden idiomas."],
+["I8 Cartel + QR",[5,5,2,3,4],[5,5,3,3,4],"Sube el impacto: quita a la camarera el conflicto con el cliente."],
+["I1 Mesa limpia en 60 s",[5,5,4,2,3],[5,5,4,2,3],"Sin cambios; depende del posavasos."],
+["I12 «Migas cero»",[4,4,3,5,4],[2,4,3,5,4],"Baja la viabilidad: el bar no tiene tarjeta de fidelidad."],
+["I4 Estación de restos",[4,4,4,2,4],[4,4,4,2,4],"Sin cambios."],
+["I3 Servir tapado",[4,3,3,3,3],[4,5,3,3,3],"Sube el coste bajo: papel y campanas que ya tienen."],
+["I6 Disuasorios físicos",[3,3,3,1,2],[4,4,4,1,2],"Pinchos romos legales sin nidos; caben en 200–300 €. Pasa a capa de apoyo."],
+["I7 Disuasorios visuales",[5,5,2,2,2],[5,5,1,2,2],"Baja el impacto: el búho duró una semana. Descartada."]];
+const sum=a=>a.reduce((x,y)=>x+y,0);
+rows.sort((a,b)=>sum(b[2])-sum(a[2]));
+const dec=n=>n.startsWith('I12')?['Aparcada','warn']:n.startsWith('I7')?['Descartada','no']:n.startsWith('I6')?['Apoyo','sup']:['Elegida','ok'];
+$('#mx').innerHTML=rows.map(([n,a,b,w])=>{const [d,c]=dec(n);return `<div class="mr${d==='Elegida'?'':' dim'}" data-a="${sum(a)}" data-b="${sum(b)}" data-w="${w}"><span class="n">${n}</span><div class="track"><div class="fill" style="width:${sum(a)/25*100}%">${sum(a)}</div></div><span class="chip ${c}" data-c="${c}">${d}</span><span class="why"></span></div>`}).join('');
+function setV(v){
+  $('#v1').setAttribute('aria-pressed',v===1);$('#v2').setAttribute('aria-pressed',v===2);
+  $$('.mr').forEach(r=>{const val=+(v===1?r.dataset.a:r.dataset.b);const f=r.querySelector('.fill');f.style.width=val/25*100+'%';f.textContent=val;
+    const ch=r.dataset.a!==r.dataset.b;r.querySelector('.why').textContent=v===2?(ch?`${r.dataset.a} → ${r.dataset.b}. `:'')+r.dataset.w:'';
+    const c=r.querySelector('.chip');c.style.visibility=v===2?'visible':'hidden'});
+}
+$('#v1').addEventListener('click',()=>setV(1));$('#v2').addEventListener('click',()=>setV(2));setV(1);
+
+// ===== FLIPS =====
+['#flip','#flip2'].forEach(id=>$(id).addEventListener('click',e=>e.currentTarget.classList.toggle('on')));
+$('#cierre').addEventListener('enter',()=>setTimeout(()=>$('#flip2').classList.add('on'),600));
+
+// ===== count-down number =====
+let counted=false;
+$('#testear').addEventListener('enter',()=>{
+  if(counted)return;counted=true;const el=$('#bigTo'),from=91.7,to=64.5,d=reduce?1:1800,t0=performance.now();
+  const step=n=>{const k=Math.min(1,(n-t0)/d),e=1-(1-k)**3;el.textContent=(from+(to-from)*e).toFixed(1).replace('.',',')+' s';if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step);
+});
+// journey draw
+const jp=$('#jpath');
+$('#journey').addEventListener('enter',()=>{if(reduce)return;const L=jp.getTotalLength();jp.style.strokeDasharray=L;jp.style.strokeDashoffset=L;jp.getBoundingClientRect();jp.style.transition='stroke-dashoffset 1.6s ease';jp.style.strokeDashoffset=0});
+}
+</script>
+</body>
+</html>
